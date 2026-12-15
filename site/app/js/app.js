@@ -111,11 +111,25 @@ function renderResults(reset) {
 function welcome() {
   return el("div", { class: "welcome" },
     el("h2", {}, "Bienvenido a BUSCAR"),
-    el("p", {}, "Elige las carpetas o unidades en las que quieres buscar. BUSCAR las recorre una vez, guarda el índice en este navegador y a partir de ahí encuentra cualquier fichero al instante mientras escribes."),
-    el("div", { class: "add-row" },
-      fsx.supportsFSA ? el("button", { class: "primary", onclick: () => addSource("fsa") }, "Elegir carpeta o unidad…") : null,
-      el("button", { class: fsx.supportsFSA ? "" : "primary", onclick: () => addSource("input") }, fsx.supportsFSA ? "Elegir carpeta (cualquier navegador)…" : "Elegir carpeta…")),
+    el("p", {}, "Elige dónde quieres buscar. BUSCAR lo recorre una vez, guarda el índice en este navegador y a partir de ahí encuentra cualquier fichero al instante mientras escribes."),
+    addOptions(),
     el("p", { class: "hint" }, "Nada sale de tu equipo: los ficheros no se suben a ningún sitio."));
+}
+
+/** Botones para añadir: carpeta, unidad y servidor FTP. */
+function addOptions() {
+  const opt = (icon, title, desc, onclick, main) =>
+    el("button", { class: "opt" + (main ? " main" : ""), onclick }, el("span", { class: "t" }, icon, title), el("span", { class: "d" }, desc));
+  const box = el("div", {},
+    el("div", { class: "add-options" },
+      opt("📁", "Carpeta", "Una carpeta de tu equipo o de la red, con todas sus subcarpetas.", () => addSource(), true),
+      opt("💽", "Unidad", "Una unidad completa: D:, E:, un disco USB o una unidad de red (Z:…).", () => $("#dlg-drive").showModal()),
+      opt("🌐", "Servidor FTP", "Indexar un servidor FTP por su nombre o IP.", () => $("#dlg-ftp").showModal())));
+  if (fsx.supportsFSA) {
+    box.append(el("p", { class: "alt-link" }, "¿El selector no se abre o no te deja elegir? ",
+      el("button", { onclick: () => addSource("input") }, "Usar el selector alternativo")));
+  }
+  return box;
 }
 
 function select(i, scroll = true) {
@@ -140,6 +154,33 @@ function setStatus(text) {
   } else if (state.entries.length) {
     left.append(`  ·  ${nf(state.entries.length)} indexados`);
   }
+  renderBusy();
+}
+
+/** Panel grande y visible mientras se lee o indexa una carpeta. */
+function renderBusy() {
+  const box = $("#busy");
+  const p = state.indexing, w = state.waitingList;
+  if (!p && !w) { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  if (w) {
+    box.replaceChildren(
+      el("div", { class: "spin big" }),
+      el("h3", {}, "El navegador está leyendo la lista de ficheros…"),
+      el("p", {}, "Con una unidad o carpeta grande puede tardar varios minutos antes de que BUSCAR pueda empezar a indexar. La página no está colgada: espera sin cerrarla."),
+      el("p", { class: "hint" }, "Si el navegador muestra un aviso para «subir» ficheros, acéptalo: no se sube nada, solo permite leer los nombres."),
+      el("button", { onclick: () => { state.waitingList = false; renderBusy(); } }, "Ocultar este aviso"));
+    return;
+  }
+  const pct = p.total ? Math.floor((p.done / p.total) * 100) : null;
+  box.replaceChildren(
+    el("div", { class: "spin big" }),
+    el("h3", {}, p.phase === "save" ? `Guardando el índice de ${p.name}…` : `Indexando ${p.name}…`),
+    el("p", { class: "big-num" }, `${nf(p.files)} elementos`),
+    pct !== null ? el("div", { class: "bar" }, el("div", { style: `width:${pct}%` })) : null,
+    p.path ? el("p", { class: "hint path" }, p.path) : null,
+    el("p", { class: "hint" }, "Puedes seguir usando la página; los resultados aparecerán al terminar."),
+    el("button", { onclick: () => p.ctrl.abort() }, "Cancelar"));
 }
 
 // ---------- acciones sobre ficheros ----------
@@ -370,11 +411,28 @@ $("#adv-form").addEventListener("submit", (ev) => {
 
 // ---------- orígenes ----------
 $("#btn-sources").addEventListener("click", () => { $("#dlg-sources").showModal(); renderSources(); });
-$$("[data-add]").forEach((b) => b.addEventListener("click", () => addSource(b.dataset.add)));
-if (!fsx.supportsFSA) $("[data-add=fsa]").classList.add("hidden");
+$(".add-options").replaceWith(addOptions());
+$("#drive-go").addEventListener("click", () => { $("#dlg-drive").close(); addSource(); });
+$("#ftp-web").addEventListener("click", () => { $("#dlg-ftp").close(); $$("dialog[open]").forEach((d) => d.close()); $(".tab[data-tab=web]").click(); $("#web-url").focus(); });
+if (!fsx.supportsFSA) {
+  $("#drive-note").textContent = "En este navegador, al elegir una unidad entera el navegador carga primero la lista de todos sus ficheros, y con unidades muy grandes puede tardar o quedarse sin memoria. En Chrome o Edge funciona mejor.";
+}
+
+function pickWithInput() {
+  // Cuando se cierra el selector, el navegador aún tiene que leer la lista de
+  // ficheros antes de avisar a la página; mientras tanto se muestra un aviso.
+  const onFocus = () => {
+    window.removeEventListener("focus", onFocus);
+    setTimeout(() => { if (!state.indexing && pickWithInput.pending) { state.waitingList = true; renderBusy(); } }, 400);
+  };
+  pickWithInput.pending = true;
+  window.addEventListener("focus", onFocus);
+  $("#dir-input").click();
+}
+$("#dir-input").addEventListener("cancel", () => { pickWithInput.pending = false; state.waitingList = false; renderBusy(); });
 
 async function addSource(how) {
-  if (how === "input") { $("#dir-input").click(); return; }
+  if (how === "input" || !fsx.supportsFSA) { pickWithInput(); return; }
   try {
     const src = await fsx.pickDirectory();
     // Si esa carpeta ya estaba, se vuelve a indexar en lugar de duplicarla.
@@ -390,9 +448,11 @@ async function addSource(how) {
   }
 }
 $("#dir-input").addEventListener("change", async (ev) => {
+  pickWithInput.pending = false;
+  state.waitingList = false; renderBusy();
   const files = [...ev.target.files];
   ev.target.value = "";
-  if (!files.length) return;
+  if (!files.length) { toast("La carpeta elegida está vacía o el navegador no ha dado acceso a sus ficheros", true); return; }
   const src = fsx.sourceFromFileList(files);
   // Si ya existía un origen con ese nombre (añadido así), se reutiliza.
   const old = state.sources.find((s) => s.kind === "files" && s.name === src.name);
@@ -404,16 +464,19 @@ async function runIndex(src, isNew) {
   if (state.indexing) { toast("Espera a que termine el indexado en curso", true); return; }
   const ctrl = new AbortController();
   state.indexing = { name: src.name, files: 0, ctrl };
+  state.waitingList = false;
   if (isNew) state.sources.push(src);
   else state.sources = state.sources.map((s) => (s.id === src.id ? src : s));
   renderSources(); setStatus("");
   try {
     const list = await fsx.indexSource(src, {
       signal: ctrl.signal,
-      onProgress: (p) => { if (state.indexing) { state.indexing.files = p.files; setStatus(""); } },
+      onProgress: (p) => { if (state.indexing) { Object.assign(state.indexing, p); setStatus(""); } },
     });
     state.entries = state.entries.filter((e) => e.src !== src.id).concat(list);
-    toast(`${src.name}: ${nf(src.stats.files)} ficheros y ${nf(src.stats.folders)} carpetas indexados`);
+    if (src.stats.truncated) {
+      toast(`${src.name}: demasiados ficheros para el navegador. Se han indexado los primeros ${nf(fsx.MAX_ENTRIES)}; elige carpetas más pequeñas o descarga el programa BUSCAR para discos grandes.`, true);
+    } else toast(`${src.name}: ${nf(src.stats.files)} ficheros y ${nf(src.stats.folders)} carpetas indexados`);
   } catch (err) {
     if (isNew) state.sources = state.sources.filter((s) => s.id !== src.id);
     toast(err.name === "AbortError" ? "Indexado cancelado" : "Error al indexar: " + err.message, true);
@@ -435,7 +498,7 @@ async function renderSources() {
     if (src.kind === "fsa" && !ok) acts.push(el("button", { class: "warn", onclick: async () => { if (await fsx.requestPermission(src)) renderSources(); } }, "Conceder acceso"));
     acts.push(el("button", {
       disabled: !!state.indexing,
-      onclick: () => (src.kind === "fsa" ? runIndex(src, false) : $("#dir-input").click()),
+      onclick: () => (src.kind === "fsa" ? runIndex(src, false) : pickWithInput()),
     }, src.kind === "fsa" ? "Reindexar" : "Volver a elegir…"));
     acts.push(el("button", { onclick: () => removeSource(src) }, "Quitar"));
     list.append(el("div", { class: "src" },
@@ -518,7 +581,18 @@ $("#web-files tbody").addEventListener("contextmenu", (ev) => {
   if (!fsx.supportsFSA) {
     const b = $("#banner");
     b.classList.remove("hidden");
-    b.replaceChildren("Este navegador no permite recordar carpetas: el índice se guarda, pero para abrir ficheros hay que volver a elegir la carpeta en cada visita. Para la experiencia completa usa Chrome o Edge en un ordenador.");
+    const isBrave = navigator.brave && (await navigator.brave.isBrave().catch(() => false));
+    if (isBrave) {
+      const flag = "brave://flags/#file-system-access-api";
+      b.replaceChildren(
+        el("b", {}, "Brave tiene desactivado el acceso a carpetas. "),
+        "BUSCAR funciona igualmente, pero para abrir ficheros tendrás que volver a elegir la carpeta en cada visita. Para activarlo: copia ",
+        el("code", {}, flag), " ",
+        el("button", { onclick: () => copy(flag) }, "Copiar"),
+        ", pégalo en la barra de direcciones, cambia la opción a ", el("b", {}, "Enabled"), " y pulsa ", el("b", {}, "Relaunch"), " para reiniciar Brave.");
+    } else {
+      b.replaceChildren("Este navegador no permite recordar carpetas: el índice se guarda, pero para abrir ficheros hay que volver a elegir la carpeta en cada visita. Para la experiencia completa usa Chrome, Edge o Brave (con el acceso a carpetas activado) en un ordenador.");
+    }
   }
   try {
     state.sources = await fsx.listSources();

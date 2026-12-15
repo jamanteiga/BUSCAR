@@ -3,153 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BUSCAR</title>
-<meta name="description" content="BUSCAR: busca al instante ficheros y carpetas de tus discos desde el navegador, con filtros para formatos CAD.">
+<title>BUSCAR · Descargar</title>
+<meta name="description" content="BUSCAR: busca al instante entre millones de ficheros de tus discos, unidades de red y FTP, con filtros para formatos CAD.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<style>
+:root { --bg:#f6f8f9; --panel:#fff; --text:#1d2a33; --muted:#5d6f7a; --line:#dde4e8; --accent:#0f766e; --soft:#ccfbf1; --top:#0b2530; --top-text:#e6f4f1; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0e1418; --panel:#141c21; --text:#dbe5ea; --muted:#8ea1ab; --line:#26323a; --accent:#2dd4bf; --soft:#123b38; --top:#081419; } }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif; background:var(--bg); color:var(--text); }
+header { background:var(--top); color:var(--top-text); padding:14px 24px; display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.12em; }
+main { max-width:900px; margin:0 auto; padding:28px 20px 60px; }
+h1 { font-size:30px; margin:6px 0 8px; letter-spacing:-.01em; }
+h2 { font-size:20px; margin:36px 0 10px; }
+p.lead { color:var(--muted); font-size:18px; margin:0 0 22px; }
+.dl { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:18px 0 6px; }
+a.btn { display:inline-flex; flex-direction:column; gap:2px; text-decoration:none; background:var(--accent); color:#fff; padding:12px 20px; border-radius:10px; font-weight:600; }
+a.btn small { font-weight:400; opacity:.85; }
+a.btn.alt { background:var(--panel); color:var(--text); border:1px solid var(--line); }
+.others { font-size:14px; color:var(--muted); }
+.others a { color:var(--accent); }
+ol.steps { padding-left:22px; } ol.steps li { margin:8px 0; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin:14px 0; }
+.note { border-left:4px solid var(--accent); background:var(--soft); padding:10px 14px; border-radius:6px; }
+kbd, code { font-family:ui-monospace,Consolas,monospace; font-size:.9em; background:var(--soft); padding:1px 5px; border-radius:4px; }
+img.shot { width:100%; border:1px solid var(--line); border-radius:10px; margin:8px 0; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; }
+.grid .card { margin:0; } .grid h3 { margin:0 0 4px; font-size:16px; }
+footer { color:var(--muted); font-size:13px; text-align:center; padding:20px; }
+</style>
 </head>
 <body>
-<header class="top">
-  <div class="brand"><img src="logo.svg" alt="" width="26" height="26"><span>BUSCAR</span></div>
-  <nav class="tabs" role="tablist">
-    <button role="tab" class="tab active" data-tab="files" aria-selected="true">Archivos</button>
-    <button role="tab" class="tab" data-tab="web" aria-selected="false">Web</button>
-  </nav>
-  <div class="top-actions">
-    <button id="btn-advanced" class="ghost">Búsqueda avanzada</button>
-    <button id="btn-sources" class="ghost" title="Carpetas y unidades indexadas">Orígenes</button>
-    <button id="btn-help" class="ghost">Ayuda</button>
-  </div>
-</header>
-<div id="banner" class="banner hidden"></div>
-
-<section class="searchbar">
-  <div class="search-row">
-    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar ficheros y carpetas…  (ej.: plano ext:dwg size:>1mb)" autofocus>
-    <select id="filter" title="Filtro"></select>
-  </div>
-  <div class="options-row">
-    <label class="toggle" title="Distinguir mayúsculas y minúsculas"><input type="checkbox" id="opt-case"> Mayúsculas</label>
-    <label class="toggle" title="Coincidir solo palabras completas"><input type="checkbox" id="opt-word"> Palabra completa</label>
-    <label class="toggle" title="Buscar también en la ruta completa"><input type="checkbox" id="opt-path"> Incluir ruta</label>
-    <label class="toggle" title="Usar expresiones regulares"><input type="checkbox" id="opt-regex"> Regex</label>
-    <span class="sep"></span>
-    <span class="cad-label">CAD:</span>
-    <div id="cad-chips" class="chips"></div>
-  </div>
-</section>
-
+<header><img src="logo.svg" alt="" width="28" height="28"><span>BUSCAR</span></header>
 <main>
-  <section id="tab-files" class="tabpanel">
-    <div class="table-wrap" id="results-wrap">
-      <table class="results" id="results">
-        <thead>
-          <tr>
-            <th data-sort="name" class="c-name">Nombre</th>
-            <th data-sort="path" class="c-path">Ruta</th>
-            <th data-sort="size" class="c-size">Tamaño</th>
-            <th data-sort="date" class="c-date">Fecha de modificación</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-      <div id="empty" class="empty hidden"></div>
-    </div>
-  </section>
+  <h1>Encuentra cualquier fichero al instante</h1>
+  <p class="lead">BUSCAR indexa tus discos, unidades de red y servidores FTP, y te deja buscar entre decenas de millones de ficheros desde el navegador, con filtros para planos y piezas CAD (.ipt, .iam, .dwg, .sldprt…).</p>
 
-  <section id="tab-web" class="tabpanel hidden">
-    <form id="web-form" class="web-form">
-      <label>Dirección web o IP <input id="web-url" type="text" placeholder="https://ejemplo.com/descargas" required></label>
-      <label>Profundidad <input id="web-depth" type="number" min="0" max="10" value="1"></label>
-      <label>Máx. páginas <input id="web-max" type="number" min="1" max="1000" value="100"></label>
-      <label>Texto en las páginas <input id="web-text" type="text" placeholder="(opcional)"></label>
-      <label class="toggle"><input id="web-same" type="checkbox" checked> Solo este dominio</label>
-      <button type="submit" id="web-start" class="primary">Rastrear</button>
-      <button type="button" id="web-stop" class="hidden">Detener</button>
-    </form>
-    <p class="hint">Solo funciona con sitios que permiten que otras webs lean su contenido (CORS). El cuadro de búsqueda, el filtro y los botones CAD filtran los ficheros enlazados.</p>
-    <div class="web-cols">
-      <div>
-        <h3>Ficheros enlazados <span id="web-files-count" class="count"></span></h3>
-        <div class="table-wrap small"><table class="results" id="web-files"><thead><tr><th>Nombre</th><th style="width:70px">Tipo</th><th>Encontrado en</th></tr></thead><tbody></tbody></table></div>
-      </div>
-      <div>
-        <h3>Páginas <span id="web-pages-count" class="count"></span></h3>
-        <div id="web-pages" class="pages"></div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="status">
-  <span id="status-left">Cargando…</span>
-  <span id="status-right"></span>
-</footer>
-
-<ul id="ctx" class="ctx hidden" role="menu"></ul>
-<input id="dir-input" type="file" webkitdirectory multiple hidden>
-
-<dialog id="dlg-meta" class="dlg wide">
-  <header><h2>Metadatos</h2><button class="close" data-close aria-label="Cerrar">&times;</button></header>
-  <p class="ro">Solo lectura: BUSCAR no modifica el fichero.</p>
-  <div id="meta-body"></div>
-  <footer><button id="meta-hash">Calcular huellas (SHA-1 / SHA-256)</button><button data-close class="primary">Cerrar</button></footer>
-</dialog>
-
-<dialog id="dlg-sources" class="dlg wide">
-  <header><h2>Orígenes indexados</h2><button class="close" data-close aria-label="Cerrar">&times;</button></header>
-  <div id="sources-list"></div>
-  <h3>Añadir</h3>
-  <div class="add-row">
-    <button class="primary" data-add="fsa">Elegir carpeta o unidad…</button>
-    <button data-add="input">Elegir carpeta (cualquier navegador)…</button>
+  <div class="dl">
+    <a class="btn" id="dl-main" href="https://github.com/jamanteiga/BUSCAR/releases/latest/download/buscar-windows-amd64.zip">Descargar para Windows<small>64 bits · zip</small></a>
+    <a class="btn alt" href="app/">Probar la versión web<small>sin instalar, para carpetas pequeñas</small></a>
   </div>
-  <p class="hint">Puedes elegir una unidad (D:, E:…), una unidad de red asignada a una letra o montada, o cualquier carpeta. Chrome y Edge no dejan elegir la raíz del disco del sistema ni la carpeta personal entera: elige las carpetas que contienen tus ficheros.</p>
-  <p class="hint">Con «Elegir carpeta o unidad» (Chrome y Edge) BUSCAR recuerda la carpeta y, al volver, solo te pedirá permiso para leerla. Con la otra opción el índice se guarda, pero para abrir ficheros hay que volver a elegir la carpeta.</p>
-  <p class="hint">Todo se queda en este navegador: no se envía ningún fichero ni nombre a ningún servidor.</p>
-  <footer><button data-close class="primary">Cerrar</button></footer>
-</dialog>
+  <p class="others">Otros sistemas:
+    <a href="https://github.com/jamanteiga/BUSCAR/releases/latest/download/buscar-windows-arm64.zip">Windows ARM</a> ·
+    <a href="https://github.com/jamanteiga/BUSCAR/releases/latest/download/buscar-darwin-arm64.tar.gz">macOS (Apple M)</a> ·
+    <a href="https://github.com/jamanteiga/BUSCAR/releases/latest/download/buscar-darwin-amd64.tar.gz">macOS (Intel)</a> ·
+    <a href="https://github.com/jamanteiga/BUSCAR/releases/latest/download/buscar-linux-amd64.tar.gz">Linux</a> ·
+    <a href="https://github.com/jamanteiga/BUSCAR/releases/latest/download/buscar-linux-arm64.tar.gz">Linux ARM</a> ·
+    <a href="https://github.com/jamanteiga/BUSCAR/releases/latest/download/buscar-freebsd-amd64.tar.gz">FreeBSD</a> ·
+    <a href="https://github.com/jamanteiga/BUSCAR/releases/latest">todas las versiones</a></p>
 
-<dialog id="dlg-advanced" class="dlg">
-  <header><h2>Búsqueda avanzada</h2><button class="close" data-close aria-label="Cerrar">&times;</button></header>
-  <form id="adv-form" class="grid2">
-    <label class="span2">Todas estas palabras <input name="all" type="text"></label>
-    <label class="span2">Alguna de estas palabras <input name="any" type="text"></label>
-    <label class="span2">Ninguna de estas palabras <input name="none" type="text"></label>
-    <label class="span2">Extensiones (separadas por ;) <input name="ext" type="text" placeholder="dwg;ipt;pdf"></label>
-    <label>Buscar en
-      <select name="kind"><option value="">Ficheros y carpetas</option><option value="file">Solo ficheros</option><option value="folder">Solo carpetas</option></select>
-    </label>
-    <label>Dentro de la carpeta <input name="inpath" type="text" placeholder="Proyectos/2024"></label>
-    <label>Tamaño mínimo <input name="smin" type="text" placeholder="100kb"></label>
-    <label>Tamaño máximo <input name="smax" type="text" placeholder="50mb"></label>
-    <label>Modificado desde <input name="dfrom" type="date"></label>
-    <label>Modificado hasta <input name="dto" type="date"></label>
-    <footer class="span2"><button type="reset">Limpiar</button><button type="submit" class="primary">Buscar</button></footer>
-  </form>
-</dialog>
+  <h2>Cómo empezar en Windows</h2>
+  <div class="card">
+  <ol class="steps">
+    <li>Descarga el zip y descomprímelo en una carpeta, por ejemplo <code>C:\BUSCAR</code>.</li>
+    <li>Haz doble clic en <b>BUSCAR.exe</b>. Si aparece <i>«Windows protegió su PC»</i>, pulsa <b>Más información</b> y después <b>Ejecutar de todas formas</b>. Sale porque el programa no está firmado.</li>
+    <li>Se abre el navegador (Brave, Chrome, Edge o el que uses) con BUSCAR. Elige <b>Unidad</b>, <b>Carpeta</b> o <b>Servidor FTP</b>.</li>
+    <li>Espera a que termine el primer índice. Verás el progreso en pantalla y ya puedes buscar mientras tanto.</li>
+    <li>Si quieres que esté siempre listo, marca <b>Iniciar BUSCAR al encender el equipo</b> en la ventana de orígenes.</li>
+  </ol>
+  </div>
+  <p class="note">BUSCAR solo escucha en tu equipo (<code>127.0.0.1:7878</code>). Tus ficheros y el índice no salen de él. Para volver a abrirlo, haz doble clic otra vez en BUSCAR.exe o abre <a href="http://127.0.0.1:7878">http://127.0.0.1:7878</a>.</p>
 
-<dialog id="dlg-help" class="dlg">
-  <header><h2>Sintaxis de búsqueda</h2><button class="close" data-close aria-label="Cerrar">&times;</button></header>
-  <table class="help">
-    <tr><td><code>plano pieza</code></td><td>Contiene las dos palabras (Y)</td></tr>
-    <tr><td><code>dwg|dgn</code></td><td>Contiene una u otra (O)</td></tr>
-    <tr><td><code>!borrador</code></td><td>No contiene la palabra</td></tr>
-    <tr><td><code>"texto exacto"</code></td><td>Frase con espacios</td></tr>
-    <tr><td><code>*.sldprt</code>, <code>pieza??.ipt</code></td><td>Comodines (nombre completo)</td></tr>
-    <tr><td><code>ext:dwg;dgn</code></td><td>Por extensión</td></tr>
-    <tr><td><code>cad:</code></td><td>Todos los formatos CAD</td></tr>
-    <tr><td><code>size:&gt;10mb</code>, <code>size:1mb..5mb</code></td><td>Por tamaño (también <code>empty</code>, <code>small</code>, <code>large</code>…)</td></tr>
-    <tr><td><code>dm:hoy</code>, <code>dm:2024-01-31</code>, <code>dm:&gt;=2024-01-01</code></td><td>Por fecha de modificación (<code>hoy</code>, <code>ayer</code>, <code>estasemana</code>, <code>estemes</code>, <code>esteano</code>, rangos con <code>..</code>)</td></tr>
-    <tr><td><code>file:</code>, <code>folder:</code></td><td>Solo ficheros o solo carpetas</td></tr>
-    <tr><td><code>path:proyectos</code></td><td>Busca en la ruta completa</td></tr>
-    <tr><td><code>regex:^P\d+</code></td><td>Expresión regular</td></tr>
-    <tr><td><code>case:Plano</code></td><td>Distingue mayúsculas</td></tr>
-  </table>
-  <p class="hint">Teclado: ↑/↓ para moverse, Intro para abrir, Alt+Intro para ver metadatos, Ctrl+C copia la ruta, tecla de menú o Mayús+F10 para el menú contextual.</p>
-  <p class="hint">Por seguridad, un navegador no puede ejecutar programas ni abrir el explorador de archivos: BUSCAR abre los ficheros en el navegador o los descarga.</p>
-</dialog>
+  <img class="shot" src="captura-busqueda.png" alt="BUSCAR mostrando resultados de búsqueda y el menú contextual">
 
-<script type="module" src="js/app.js"></script>
+  <h2>Qué hace</h2>
+  <div class="grid">
+    <div class="card"><h3>Millones de ficheros</h3>Probado con 31 millones de elementos: unos 1,6 GB de memoria y búsquedas en menos de un segundo. El índice se guarda y se carga en segundos.</div>
+    <div class="card"><h3>Discos, red y FTP</h3>Unidades locales, carpetas compartidas (<code>\\servidor\carpeta</code>) y servidores FTP. Se reindexan solos cada cierto tiempo.</div>
+    <div class="card"><h3>Filtros CAD</h3>.IPT .IAM .IPJ .DRW .DWG .DGN .SLDPRT .SLDASM .SLDDRW, y filtros por tamaño, fecha, tipo y ruta.</div>
+    <div class="card"><h3>Menú contextual</h3>Abrir, ejecutar, abrir la carpeta, copiar la ruta y ver los metadatos del fichero (solo lectura).</div>
+    <div class="card"><h3>Búsqueda web</h3>Rastrea una URL o IP hasta la profundidad que elijas y busca también en el texto de las páginas.</div>
+  </div>
+
+  <h2>macOS y Linux</h2>
+  <div class="card">
+    Descomprime el fichero, abre un terminal en esa carpeta y ejecuta <code>./buscar</code>. En macOS, antes de la primera vez: <code>xattr -d com.apple.quarantine buscar</code>.
+  </div>
+
+  <h2>¿Y la versión web?</h2>
+  <p><a href="app/">La versión web</a> funciona sin instalar nada, pero el navegador limita lo que puede hacer: no abre ni ejecuta ficheros, no llega a FTP, en Brave y Firefox no recuerda las carpetas, y se queda corta con más de un par de millones de ficheros. Para un disco grande, usa el programa.</p>
+</main>
+<footer>BUSCAR · <a href="https://github.com/jamanteiga/BUSCAR">código fuente</a></footer>
+<script>
+// Elegir la descarga principal según el sistema del visitante
+(function () {
+  var ua = navigator.userAgent, b = document.getElementById("dl-main"), base = "https://github.com/jamanteiga/BUSCAR/releases/latest/download/";
+  if (/Mac OS X/.test(ua) && !/iPhone|iPad/.test(ua)) { b.href = base + "buscar-darwin-arm64.tar.gz"; b.firstChild.nodeValue = "Descargar para macOS"; b.lastChild.textContent = "Apple M · tar.gz"; }
+  else if (/Linux/.test(ua) && !/Android/.test(ua)) { b.href = base + "buscar-linux-amd64.tar.gz"; b.firstChild.nodeValue = "Descargar para Linux"; b.lastChild.textContent = "64 bits · tar.gz"; }
+})();
+</script>
 </body>
 </html>

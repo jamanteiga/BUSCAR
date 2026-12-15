@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BUSCAR</title>
+<meta name="description" content="BUSCAR: busca al instante ficheros y carpetas de tus discos desde el navegador, con filtros para formatos CAD.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="logo.svg" alt="" width="26" height="26"><span>BUSCAR</span></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" class="tab active" data-tab="files" aria-selected="true">Archivos</button>
+    <button role="tab" class="tab" data-tab="web" aria-selected="false">Web</button>
+  </nav>
+  <div class="top-actions">
+    <button id="btn-advanced" class="ghost">Búsqueda avanzada</button>
+    <button id="btn-sources" class="ghost" title="Carpetas y unidades indexadas">Orígenes</button>
+    <button id="btn-help" class="ghost">Ayuda</button>
+    <a class="ghost-link" href="../" title="Programa para discos grandes">Descargar programa</a>
+  </div>
+</header>
+<div id="banner" class="banner hidden"></div>
+
+<section class="searchbar">
+  <div class="search-row">
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar ficheros y carpetas…  (ej.: plano ext:dwg size:>1mb)" autofocus>
+    <select id="filter" title="Filtro"></select>
+  </div>
+  <div class="options-row">
+    <label class="toggle" title="Distinguir mayúsculas y minúsculas"><input type="checkbox" id="opt-case"> Mayúsculas</label>
+    <label class="toggle" title="Coincidir solo palabras completas"><input type="checkbox" id="opt-word"> Palabra completa</label>
+    <label class="toggle" title="Buscar también en la ruta completa"><input type="checkbox" id="opt-path"> Incluir ruta</label>
+    <label class="toggle" title="Usar expresiones regulares"><input type="checkbox" id="opt-regex"> Regex</label>
+    <span class="sep"></span>
+    <span class="cad-label">CAD:</span>
+    <div id="cad-chips" class="chips"></div>
+  </div>
+</section>
+
+<main>
+  <section id="tab-files" class="tabpanel">
+    <div class="table-wrap" id="results-wrap">
+      <table class="results" id="results">
+        <thead>
+          <tr>
+            <th data-sort="name" class="c-name">Nombre</th>
+            <th data-sort="path" class="c-path">Ruta</th>
+            <th data-sort="size" class="c-size">Tamaño</th>
+            <th data-sort="date" class="c-date">Fecha de modificación</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div id="empty" class="empty hidden"></div>
+      <div id="busy" class="busy hidden" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="tab-web" class="tabpanel hidden">
+    <form id="web-form" class="web-form">
+      <label>Dirección web o IP <input id="web-url" type="text" placeholder="https://ejemplo.com/descargas" required></label>
+      <label>Profundidad <input id="web-depth" type="number" min="0" max="10" value="1"></label>
+      <label>Máx. páginas <input id="web-max" type="number" min="1" max="1000" value="100"></label>
+      <label>Texto en las páginas <input id="web-text" type="text" placeholder="(opcional)"></label>
+      <label class="toggle"><input id="web-same" type="checkbox" checked> Solo este dominio</label>
+      <button type="submit" id="web-start" class="primary">Rastrear</button>
+      <button type="button" id="web-stop" class="hidden">Detener</button>
+    </form>
+    <p class="hint">Solo funciona con sitios que permiten que otras webs lean su contenido (CORS). El cuadro de búsqueda, el filtro y los botones CAD filtran los ficheros enlazados.</p>
+    <div class="web-cols">
+      <div>
+        <h3>Ficheros enlazados <span id="web-files-count" class="count"></span></h3>
+        <div class="table-wrap small"><table class="results" id="web-files"><thead><tr><th>Nombre</th><th style="width:70px">Tipo</th><th>Encontrado en</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div>
+        <h3>Páginas <span id="web-pages-count" class="count"></span></h3>
+        <div id="web-pages" class="pages"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="status">
+  <span id="status-left">Cargando…</span>
+  <span id="status-right"></span>
+</footer>
+
+<ul id="ctx" class="ctx hidden" role="menu"></ul>
+<input id="dir-input" type="file" webkitdirectory multiple hidden>
+
+<dialog id="dlg-meta" class="dlg wide">
+  <header><h2>Metadatos</h2><button class="close" data-close aria-label="Cerrar">&times;</button></header>
+  <p class="ro">Solo lectura: BUSCAR no modifica el fichero.</p>
+  <div id="meta-body"></div>
+  <footer><button id="meta-hash">Calcular huellas (SHA-1 / SHA-256)</button><button data-close class="primary">Cerrar</button></footer>
+</dialog>
+
+<dialog id="dlg-sources" class="dlg wide">
+  <header><h2>Orígenes indexados</h2><button class="close" data-close aria-label="Cerrar">&times;</button></header>
+  <div id="sources-list"></div>
+  <h3>Añadir</h3>
+  <div class="add-options"></div>
+  <p class="hint">Todo se queda en este navegador: no se envía ningún fichero ni nombre a ningún servidor.</p>
+  <footer><button data-close class="primary">Cerrar</button></footer>
+</dialog>
+
+<dialog id="dlg-drive" class="dlg">
+  <header><h2>Elegir una unidad</h2><button class="close" data-close aria-label="Cerrar">&times;</button></header>
+  <div class="dlg-body">
+    <p>En la ventana que se abrirá, ve a <b>Este equipo</b> y selecciona la unidad que quieras indexar:</p>
+    <ul>
+      <li><b>Otras unidades</b> (D:, E:, discos USB…): se pueden elegir enteras.</li>
+      <li><b>Unidades de red</b> asignadas a una letra (por ejemplo Z:): se eligen igual que una unidad local. En Linux y macOS, elige la carpeta donde está montada.</li>
+      <li><b>Disco del sistema (C:)</b>: el navegador no deja elegirlo entero ni elegir carpetas del sistema como Windows o Archivos de programa. Elige las carpetas donde están tus ficheros, por ejemplo <code>C:\Proyectos</code> o tu carpeta Documentos, y añade cada una por separado.</li>
+    </ul>
+    <p class="hint" id="drive-note"></p>
+  </div>
+  <footer><button data-close>Cancelar</button><button id="drive-go" class="primary">Abrir el selector de unidades…</button></footer>
+</dialog>
+
+<dialog id="dlg-ftp" class="dlg">
+  <header><h2>Servidor FTP</h2><button class="close" data-close aria-label="Cerrar">&times;</button></header>
+  <div class="dlg-body">
+    <p>Una página web no puede conectarse a un servidor FTP: los navegadores dejaron de admitir FTP por seguridad y no permiten a las páginas abrir ese tipo de conexión. Por eso BUSCAR no puede leer un FTP directamente.</p>
+    <p>Alternativas que sí funcionan:</p>
+    <ul>
+      <li><b>Montar el FTP como una unidad</b> con un programa como <a href="https://rclone.org/commands/rclone_mount/" target="_blank" rel="noopener">rclone</a> o <a href="https://www.raidrive.com/" target="_blank" rel="noopener">RaiDrive</a>, y después añadir esa unidad con la opción <b>Unidad</b>.</li>
+      <li>Si el servidor también ofrece <b>acceso web (http o https)</b> a los mismos ficheros, usa la pestaña <b>Web</b> con esa dirección.</li>
+      <li>Descargar la carpeta del FTP a tu equipo y añadirla con la opción <b>Carpeta</b>.</li>
+    </ul>
+  </div>
+  <footer><button id="ftp-web">Ir a la pestaña Web</button><button data-close class="primary">Entendido</button></footer>
+</dialog>
+
+<dialog id="dlg-advanced" class="dlg">
+  <header><h2>Búsqueda avanzada</h2><button class="close" data-close aria-label="Cerrar">&times;</button></header>
+  <form id="adv-form" class="grid2">
+    <label class="span2">Todas estas palabras <input name="all" type="text"></label>
+    <label class="span2">Alguna de estas palabras <input name="any" type="text"></label>
+    <label class="span2">Ninguna de estas palabras <input name="none" type="text"></label>
+    <label class="span2">Extensiones (separadas por ;) <input name="ext" type="text" placeholder="dwg;ipt;pdf"></label>
+    <label>Buscar en
+      <select name="kind"><option value="">Ficheros y carpetas</option><option value="file">Solo ficheros</option><option value="folder">Solo carpetas</option></select>
+    </label>
+    <label>Dentro de la carpeta <input name="inpath" type="text" placeholder="Proyectos/2024"></label>
+    <label>Tamaño mínimo <input name="smin" type="text" placeholder="100kb"></label>
+    <label>Tamaño máximo <input name="smax" type="text" placeholder="50mb"></label>
+    <label>Modificado desde <input name="dfrom" type="date"></label>
+    <label>Modificado hasta <input name="dto" type="date"></label>
+    <footer class="span2"><button type="reset">Limpiar</button><button type="submit" class="primary">Buscar</button></footer>
+  </form>
+</dialog>
+
+<dialog id="dlg-help" class="dlg">
+  <header><h2>Sintaxis de búsqueda</h2><button class="close" data-close aria-label="Cerrar">&times;</button></header>
+  <table class="help">
+    <tr><td><code>plano pieza</code></td><td>Contiene las dos palabras (Y)</td></tr>
+    <tr><td><code>dwg|dgn</code></td><td>Contiene una u otra (O)</td></tr>
+    <tr><td><code>!borrador</code></td><td>No contiene la palabra</td></tr>
+    <tr><td><code>"texto exacto"</code></td><td>Frase con espacios</td></tr>
+    <tr><td><code>*.sldprt</code>, <code>pieza??.ipt</code></td><td>Comodines (nombre completo)</td></tr>
+    <tr><td><code>ext:dwg;dgn</code></td><td>Por extensión</td></tr>
+    <tr><td><code>cad:</code></td><td>Todos los formatos CAD</td></tr>
+    <tr><td><code>size:&gt;10mb</code>, <code>size:1mb..5mb</code></td><td>Por tamaño (también <code>empty</code>, <code>small</code>, <code>large</code>…)</td></tr>
+    <tr><td><code>dm:hoy</code>, <code>dm:2024-01-31</code>, <code>dm:&gt;=2024-01-01</code></td><td>Por fecha de modificación (<code>hoy</code>, <code>ayer</code>, <code>estasemana</code>, <code>estemes</code>, <code>esteano</code>, rangos con <code>..</code>)</td></tr>
+    <tr><td><code>file:</code>, <code>folder:</code></td><td>Solo ficheros o solo carpetas</td></tr>
+    <tr><td><code>path:proyectos</code></td><td>Busca en la ruta completa</td></tr>
+    <tr><td><code>regex:^P\d+</code></td><td>Expresión regular</td></tr>
+    <tr><td><code>case:Plano</code></td><td>Distingue mayúsculas</td></tr>
+  </table>
+  <p class="hint">Teclado: ↑/↓ para moverse, Intro para abrir, Alt+Intro para ver metadatos, Ctrl+C copia la ruta, tecla de menú o Mayús+F10 para el menú contextual.</p>
+  <p class="hint">Por seguridad, un navegador no puede ejecutar programas ni abrir el explorador de archivos: BUSCAR abre los ficheros en el navegador o los descarga.</p>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

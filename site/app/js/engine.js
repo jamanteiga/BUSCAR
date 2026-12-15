@@ -194,11 +194,14 @@ const collator = new Intl.Collator("es", { sensitivity: "base", numeric: true })
 export function sortEntries(list, by = "name", desc = false) {
   let cmp;
   switch (by) {
-    case "path": cmp = (a, b) => collator.compare(a.dir, b.dir) || collator.compare(a.name, b.name); break;
+    case "path": cmp = (a, b) => { const x = a.dir.toLowerCase(), y = b.dir.toLowerCase(); return x < y ? -1 : x > y ? 1 : (a.lower < b.lower ? -1 : a.lower > b.lower ? 1 : 0); }; break;
     case "size": cmp = (a, b) => a.size - b.size; break;
     case "date": cmp = (a, b) => a.mtime - b.mtime; break;
     case "ext": cmp = (a, b) => (a.ext < b.ext ? -1 : a.ext > b.ext ? 1 : 0); break;
-    default: cmp = (a, b) => (a.isDir !== b.isDir ? (a.isDir ? -1 : 1) : collator.compare(a.name, b.name));
+    // Con listas grandes, comparar cadenas en minúsculas es mucho más rápido que Intl.Collator.
+    default: cmp = list.length > 20000
+      ? (a, b) => (a.isDir !== b.isDir ? (a.isDir ? -1 : 1) : a.lower < b.lower ? -1 : a.lower > b.lower ? 1 : 0)
+      : (a, b) => (a.isDir !== b.isDir ? (a.isDir ? -1 : 1) : collator.compare(a.name, b.name));
   }
   return list.sort(desc ? (a, b) => cmp(b, a) : cmp);
 }
