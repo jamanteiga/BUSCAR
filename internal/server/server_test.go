@@ -84,7 +84,8 @@ func TestFlow(t *testing.T) {
 	if w := do(h, "POST", "/api/action", `{"action":"open","path":"/etc/passwd"}`, xb); w.Code != http.StatusForbidden {
 		t.Fatalf("acción fuera de origen: %d", w.Code)
 	}
-	if w := do(h, "POST", "/api/action", `{"action":"open","path":"`+filepath.Join(root, "..", "x")+`"}`, xb); w.Code != http.StatusForbidden {
+	esc, _ := json.Marshal(map[string]string{"action": "open", "path": filepath.Join(root, "..", "x")})
+	if w := do(h, "POST", "/api/action", string(esc), xb); w.Code != http.StatusForbidden {
 		t.Fatalf("acción con ..: %d", w.Code)
 	}
 	// Descarga.

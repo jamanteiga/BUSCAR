@@ -62,6 +62,7 @@ func TestSearch(t *testing.T) {
 		{"plano", Options{WholeWord: true}, 2},
 		{`^plano-\d+`, Options{Regex: true}, 2},
 		{"/proj/docs", Options{}, 1},
+		{`\proj\docs`, Options{}, 1},
 	}
 	for _, c := range cases {
 		got := names(t, ix, c.q, c.opt)

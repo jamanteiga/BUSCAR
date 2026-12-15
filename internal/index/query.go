@@ -248,18 +248,22 @@ func compileText(s string, opt Options) (matcher, error) {
 			return re.MatchString(e.Name)
 		}, nil
 	}
+	// En rutas se aceptan / y \ indistintamente (Windows y Unix).
+	slash := func(x string) string { return strings.ReplaceAll(x, `\`, "/") }
 	if opt.MatchCase {
+		ss := slash(s)
 		return func(e *Entry, full string) bool {
 			if pathy {
-				return strings.Contains(full, s)
+				return strings.Contains(slash(full), ss)
 			}
 			return strings.Contains(e.Name, s)
 		}, nil
 	}
 	ls := strings.ToLower(s)
+	lss := slash(ls)
 	return func(e *Entry, full string) bool {
 		if pathy {
-			return strings.Contains(strings.ToLower(full), ls)
+			return strings.Contains(slash(strings.ToLower(full)), lss)
 		}
 		return strings.Contains(e.lower, ls)
 	}, nil
