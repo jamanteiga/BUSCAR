@@ -475,7 +475,7 @@ async function runIndex(src, isNew) {
     });
     state.entries = state.entries.filter((e) => e.src !== src.id).concat(list);
     if (src.stats.truncated) {
-      toast(`${src.name}: demasiados ficheros para el navegador. Se han indexado los primeros ${nf(fsx.MAX_ENTRIES)}; elige carpetas más pequeñas.`, true);
+      toast(`${src.name}: demasiados ficheros para el navegador. Se han indexado los primeros ${nf(fsx.MAX_ENTRIES)}; elige carpetas más pequeñas o descarga el programa BUSCAR para discos grandes.`, true);
     } else toast(`${src.name}: ${nf(src.stats.files)} ficheros y ${nf(src.stats.folders)} carpetas indexados`);
   } catch (err) {
     if (isNew) state.sources = state.sources.filter((s) => s.id !== src.id);

@@ -1,0 +1,27 @@
+BUSCAR - buscador de ficheros
+=============================
+
+WINDOWS
+1. Descomprime este zip en una carpeta, por ejemplo C:\BUSCAR
+2. Haz doble clic en BUSCAR.exe
+   Si Windows muestra "Windows protegió su PC", pulsa "Más información"
+   y después "Ejecutar de todas formas" (el programa no está firmado).
+3. Se abre el navegador en http://127.0.0.1:7878
+   Elige Carpeta, Unidad o Servidor FTP y espera a que termine el índice.
+
+MACOS
+1. Descomprime el fichero y abre Terminal en esa carpeta.
+2. Ejecuta:  xattr -d com.apple.quarantine buscar ; ./buscar
+
+LINUX
+1. tar xzf buscar-linux-amd64.tar.gz && ./buscar
+
+NOTAS
+- BUSCAR solo escucha en este equipo (127.0.0.1). Tus ficheros no salen de él.
+- El índice se guarda y se vuelve a cargar en segundos al abrir BUSCAR.
+- Con unos 30 millones de ficheros: el primer índice tarda (de minutos a una
+  hora o más según el disco) y usa unos 1,6 GB de memoria.
+- Para que arranque con el equipo, marca "Iniciar BUSCAR al encender el equipo"
+  en la ventana de fuentes.
+- Para cerrarlo, usa "Cerrar BUSCAR" en esa misma ventana.
+- Registro de errores: %APPDATA%\buscar\buscar.log (Windows).

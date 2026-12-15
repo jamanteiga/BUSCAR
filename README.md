@@ -1,73 +1,55 @@
 # BUSCAR
 
-Buscador de ficheros y carpetas que funciona **directamente en el navegador**, sin instalar nada:
+Buscador instantáneo de ficheros y carpetas para discos locales, unidades de red y servidores FTP,
+pensado para decenas de millones de ficheros. Es un programa pequeño (un solo ejecutable, sin
+instalación) que indexa en tu equipo y se usa desde el navegador en `http://127.0.0.1:7878`.
 
-**https://jamanteiga.github.io/BUSCAR/**
-
-Eliges las carpetas o unidades en las que quieres buscar, BUSCAR las recorre una vez y guarda
-el índice en el propio navegador. A partir de ahí encuentra cualquier fichero al instante
-mientras escribes, con filtros por tipo y por formatos CAD.
+**Descarga e instrucciones: https://jamanteiga.github.io/BUSCAR/**
 
 ![Búsqueda en BUSCAR](site/captura-busqueda.png)
 
+## Uso rápido (Windows)
+
+1. Descarga [buscar-windows-amd64.zip](https://github.com/jamanteiga/BUSCAR/releases/latest/download/buscar-windows-amd64.zip) y descomprímelo.
+2. Abre `BUSCAR.exe`. Si sale «Windows protegió su PC»: **Más información → Ejecutar de todas formas**.
+3. En el navegador, elige **Unidad**, **Carpeta** o **Servidor FTP** y espera al primer índice.
+
 ## Funciones
 
-- **Índice** de las carpetas y unidades que elijas (también unidades de red asignadas a una letra o montadas).
-  Se guarda en el navegador y se puede reindexar o quitar en **Orígenes**.
-- **Búsqueda** instantánea por nombre, con opciones de mayúsculas, palabra completa, ruta completa y
-  expresiones regulares; orden por columnas.
-- **Filtros**: Todo, Audio, Comprimido, Documento, Ejecutable, Carpeta, Imagen, Vídeo y **CAD**, más un
-  botón para cada formato `.IPT .IAM .DRW .DWG .DGN .SLDPRT .SLDASM .SLDDRW .IPJ`.
-- **Búsqueda avanzada** (todas/alguna/ninguna palabra, extensiones, carpeta, tamaño, fechas).
-- **Menú del botón derecho**: Abrir en el navegador, Descargar, Buscar en esta carpeta, Ver metadatos y
-  Copiar nombre / ruta / carpeta.
-- **Metadatos de solo lectura**: tipo, tamaño, fechas, formato real detectado, dimensiones de imágenes,
-  propiedades de documentos Office y PDF, y huellas SHA-1/SHA-256.
-- **Web**: rastrea una dirección hasta la profundidad indicada, lista los ficheros enlazados (filtrables
-  igual que los del disco) y busca texto dentro de las páginas.
+- **Índice compacto**: unos 53 bytes por fichero (31 millones ≈ 1,6 GB de RAM). Indexado en paralelo,
+  progreso en pantalla, se guarda en disco y se carga en menos de un segundo al arrancar.
+  Reindexado automático cada 12 h (configurable por origen).
+- **Orígenes**: unidades y carpetas locales, carpetas compartidas (`\\servidor\carpeta`) y FTP.
+- **Búsqueda** por nombre mientras escribes, con comodines (`*.sldprt`), mayúsculas, palabra completa,
+  ruta, regex y modificadores (`ext:dwg`, `size:>1mb`, `dm:hoy`, `cad:`…). 0,1 a 0,8 s con 31 millones.
+- **Filtros**: Todo, Audio, Comprimido, Documento, Ejecutable, Carpeta, Imagen, Vídeo y **CAD**
+  (`.IPT .IAM .DRW .DWG .DGN .SLDPRT .SLDASM .SLDDRW .IPJ`).
+- **Menú contextual**: Abrir, Ejecutar, Abrir ubicación, Ver metadatos (solo lectura), copiar nombre y rutas.
+- **Web**: rastrea una URL o IP hasta la profundidad indicada y busca en el texto de las páginas.
+- **Arranque automático** con el equipo (opción en la ventana de orígenes) y botón **Cerrar BUSCAR**.
 
-## Navegadores y limitaciones
+## Seguridad
 
-- **Chrome, Edge u Opera en un ordenador**: experiencia completa. BUSCAR recuerda las carpetas y, al
-  volver, solo pide permiso para leerlas.
-- **Brave**: trae desactivado el acceso a carpetas. Para la experiencia completa, abre
-  `brave://flags/#file-system-access-api`, cámbialo a **Enabled** y reinicia Brave. Sin activarlo,
-  funciona como en Firefox y Safari.
-- **Firefox y Safari**: se puede elegir una carpeta e indexarla, y el índice se guarda, pero para abrir
-  ficheros hay que volver a elegir la carpeta en cada visita.
-- Por seguridad, ningún navegador permite **ejecutar programas** ni abrir el explorador de archivos:
-  BUSCAR abre los ficheros en el navegador o los descarga.
-- Chrome y Edge no dejan elegir la raíz del disco del sistema (`C:\`) ni la carpeta personal entera;
-  hay que elegir las carpetas que contienen los ficheros. Otras unidades (`D:\`, unidades de red) sí.
-- **FTP** no está disponible: los navegadores ya no lo admiten.
-- La pestaña **Web** solo puede leer sitios que permiten que otras webs lean su contenido (CORS).
-- Nada sale del equipo: los ficheros y sus nombres no se envían a ningún servidor.
-
-## Sintaxis de búsqueda
-
-| Ejemplo | Significado |
-|---|---|
-| `plano pieza` | contiene las dos palabras |
-| `dwg\|dgn` | una u otra |
-| `!borrador` | no contiene |
-| `"texto exacto"` | frase con espacios |
-| `*.sldprt`, `pieza??.ipt` | comodines |
-| `ext:dwg;dgn`, `cad:` | por extensión / todos los CAD |
-| `size:>10mb`, `size:1mb..5mb` | por tamaño |
-| `dm:hoy`, `dm:2024-01-31`, `dm:>=2024-01-01` | por fecha de modificación |
-| `file:`, `folder:` | solo ficheros / solo carpetas |
-| `path:proyectos` | en la ruta completa |
-| `regex:^P\d+`, `case:Plano` | expresión regular / mayúsculas |
-
-## Publicación
-
-La carpeta `site/` es la aplicación completa (HTML, CSS y JavaScript sin dependencias). El flujo
-`.github/workflows/pages.yml` la publica en GitHub Pages cada vez que cambia en `main`.
-En **Settings → Pages → Build and deployment → Source** debe estar seleccionado **GitHub Actions**.
+Escucha solo en `127.0.0.1`. Comprueba la cabecera `Host` y exige una cabecera propia en las
+peticiones que cambian algo; solo abre, ejecuta o lee metadatos dentro de los orígenes configurados.
+Datos e índice en `%APPDATA%\buscar` (Windows), `~/Library/Application Support/buscar` (macOS) o
+`~/.config/buscar` (Linux); registro en `buscar.log`.
 
 ## Desarrollo
 
 ```sh
-npm test        # pruebas del motor de búsqueda
-npm start       # sirve site/ en http://localhost:8080
+go test ./...                 # pruebas del programa
+./build.sh windows/amd64      # compila en dist/ (sin argumentos: todas las plataformas)
+./package.sh                  # zip/tar.gz y SHA256SUMS en release/
+npm test                      # pruebas de la versión web
+BUSCAR_SCALE=30 go test ./internal/index -run Scale -v   # prueba con 30 millones de elementos
 ```
+
+Cada cambio del programa que llega a `main` publica una versión nueva en
+[Releases](https://github.com/jamanteiga/BUSCAR/releases) (versión base en `VERSION`).
+
+## Versión web (alternativa ligera)
+
+En [jamanteiga.github.io/BUSCAR/app/](https://jamanteiga.github.io/BUSCAR/app/) hay una versión que
+funciona sin instalar nada (código en `site/app`), limitada por el navegador: hasta 2 millones de
+elementos, sin ejecutar programas ni FTP.

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { search, prepare, filterQuery, parseSize } from "../site/js/engine.js";
+import { search, prepare, filterQuery, parseSize } from "../site/app/js/engine.js";
 
 const now = Date.now();
 const old = new Date(2023, 10, 14).getTime();
