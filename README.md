@@ -30,6 +30,9 @@ mientras escribes, con filtros por tipo y por formatos CAD.
 
 - **Chrome, Edge u Opera en un ordenador**: experiencia completa. BUSCAR recuerda las carpetas y, al
   volver, solo pide permiso para leerlas.
+- **Brave**: trae desactivado el acceso a carpetas. Para la experiencia completa, abre
+  `brave://flags/#file-system-access-api`, cámbialo a **Enabled** y reinicia Brave. Sin activarlo,
+  funciona como en Firefox y Safari.
 - **Firefox y Safari**: se puede elegir una carpeta e indexarla, y el índice se guarda, pero para abrir
   ficheros hay que volver a elegir la carpeta en cada visita.
 - Por seguridad, ningún navegador permite **ejecutar programas** ni abrir el explorador de archivos:

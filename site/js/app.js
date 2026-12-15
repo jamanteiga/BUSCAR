@@ -536,7 +536,18 @@ $("#web-files tbody").addEventListener("contextmenu", (ev) => {
   if (!fsx.supportsFSA) {
     const b = $("#banner");
     b.classList.remove("hidden");
-    b.replaceChildren("Este navegador no permite recordar carpetas: el índice se guarda, pero para abrir ficheros hay que volver a elegir la carpeta en cada visita. Para la experiencia completa usa Chrome o Edge en un ordenador.");
+    const isBrave = navigator.brave && (await navigator.brave.isBrave().catch(() => false));
+    if (isBrave) {
+      const flag = "brave://flags/#file-system-access-api";
+      b.replaceChildren(
+        el("b", {}, "Brave tiene desactivado el acceso a carpetas. "),
+        "BUSCAR funciona igualmente, pero para abrir ficheros tendrás que volver a elegir la carpeta en cada visita. Para activarlo: copia ",
+        el("code", {}, flag), " ",
+        el("button", { onclick: () => copy(flag) }, "Copiar"),
+        ", pégalo en la barra de direcciones, cambia la opción a ", el("b", {}, "Enabled"), " y pulsa ", el("b", {}, "Relaunch"), " para reiniciar Brave.");
+    } else {
+      b.replaceChildren("Este navegador no permite recordar carpetas: el índice se guarda, pero para abrir ficheros hay que volver a elegir la carpeta en cada visita. Para la experiencia completa usa Chrome, Edge o Brave (con el acceso a carpetas activado) en un ordenador.");
+    }
   }
   try {
     state.sources = await fsx.listSources();
