@@ -128,9 +128,13 @@ export async function indexSource(src, { onProgress, signal } = {}) {
     };
     await Promise.all(Array.from({ length: 8 }, worker));
   } else {
+    // Por partes, cediendo el control al navegador para que la página no se congele.
     const map = new Map();
     const dirs = new Set();
-    for (const f of src.files) {
+    const all = src.files;
+    let lastYield = performance.now();
+    for (let k = 0; k < all.length; k++) {
+      const f = all[k];
       const parts = f.webkitRelativePath.split("/");
       const name = parts.pop();
       const dir = parts.join("/");
@@ -140,11 +144,20 @@ export async function indexSource(src, { onProgress, signal } = {}) {
       }
       list.push({ src: src.id, dir, name, size: f.size, mtime: f.lastModified, isDir: false });
       map.set(dir + "/" + name, f);
+      // Leer el tamaño y la fecha de cada fichero es lento (el navegador consulta
+      // el disco), así que se cede el control cada ~40 ms.
+      if ((k & 63) === 63 && performance.now() - lastYield > 40) {
+        if (signal && signal.aborted) throw new DOMException("Cancelado", "AbortError");
+        onProgress && onProgress({ files: list.length, path: dir, errors, total: all.length, done: k + 1 });
+        await new Promise((r) => setTimeout(r, 0));
+        lastYield = performance.now();
+      }
     }
     sessionFiles.set(src.id, map);
   }
 
-  onProgress && onProgress({ files: list.length, path: "", errors });
+  onProgress && onProgress({ files: list.length, path: "", errors, phase: "save" });
+  await new Promise((r) => setTimeout(r, 0));
   const files = list.filter((e) => !e.isDir).length;
   src.stats = { files, folders: list.length - files, lastScan: Date.now(), errors, lastError };
   const stored = { ...src };
