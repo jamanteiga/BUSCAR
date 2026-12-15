@@ -474,7 +474,9 @@ async function runIndex(src, isNew) {
       onProgress: (p) => { if (state.indexing) { Object.assign(state.indexing, p); setStatus(""); } },
     });
     state.entries = state.entries.filter((e) => e.src !== src.id).concat(list);
-    toast(`${src.name}: ${nf(src.stats.files)} ficheros y ${nf(src.stats.folders)} carpetas indexados`);
+    if (src.stats.truncated) {
+      toast(`${src.name}: demasiados ficheros para el navegador. Se han indexado los primeros ${nf(fsx.MAX_ENTRIES)}; elige carpetas más pequeñas.`, true);
+    } else toast(`${src.name}: ${nf(src.stats.files)} ficheros y ${nf(src.stats.folders)} carpetas indexados`);
   } catch (err) {
     if (isNew) state.sources = state.sources.filter((s) => s.id !== src.id);
     toast(err.name === "AbortError" ? "Indexado cancelado" : "Error al indexar: " + err.message, true);
