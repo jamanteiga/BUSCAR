@@ -148,3 +148,18 @@ label.toggle { flex-direction: row; }
 .welcome { max-width: 620px; margin: 30px auto; text-align: left; line-height: 1.6; }
 .welcome h2 { margin: 0 0 8px; }
 .welcome .add-row { padding: 12px 0; }
+
+.add-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 4px 16px 6px; }
+.welcome .add-options { padding: 14px 0; }
+.opt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 12px 14px; border-radius: 10px; }
+.opt .t { font-weight: 600; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+.opt .d { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.opt:hover { background: var(--accent-soft); }
+.opt.main { border-color: var(--accent); }
+.alt-link { font-size: 12.5px; padding: 0 16px; }
+.alt-link button, .welcome .alt-link button { border: 0; background: none; color: var(--accent); padding: 0; text-decoration: underline; }
+.welcome .alt-link { padding: 0; }
+.dlg-body { padding: 6px 16px; }
+.dlg-body li { margin: 6px 0; }
+.dlg-body a { color: var(--accent); }
+@media (max-width: 700px) { .add-options { grid-template-columns: 1fr; } }

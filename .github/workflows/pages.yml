@@ -1,4 +1,4 @@
-name: Página de descarga
+name: Publicar BUSCAR en GitHub Pages
 on:
   push:
     branches: [main]

@@ -100,14 +100,37 @@
   <header><h2>Orígenes indexados</h2><button class="close" data-close aria-label="Cerrar">&times;</button></header>
   <div id="sources-list"></div>
   <h3>Añadir</h3>
-  <div class="add-row">
-    <button class="primary" data-add="fsa">Elegir carpeta o unidad…</button>
-    <button data-add="input">Elegir carpeta (cualquier navegador)…</button>
-  </div>
-  <p class="hint">Puedes elegir una unidad (D:, E:…), una unidad de red asignada a una letra o montada, o cualquier carpeta. Chrome y Edge no dejan elegir la raíz del disco del sistema ni la carpeta personal entera: elige las carpetas que contienen tus ficheros.</p>
-  <p class="hint">Con «Elegir carpeta o unidad» (Chrome y Edge) BUSCAR recuerda la carpeta y, al volver, solo te pedirá permiso para leerla. Con la otra opción el índice se guarda, pero para abrir ficheros hay que volver a elegir la carpeta.</p>
+  <div class="add-options"></div>
   <p class="hint">Todo se queda en este navegador: no se envía ningún fichero ni nombre a ningún servidor.</p>
   <footer><button data-close class="primary">Cerrar</button></footer>
+</dialog>
+
+<dialog id="dlg-drive" class="dlg">
+  <header><h2>Elegir una unidad</h2><button class="close" data-close aria-label="Cerrar">&times;</button></header>
+  <div class="dlg-body">
+    <p>En la ventana que se abrirá, ve a <b>Este equipo</b> y selecciona la unidad que quieras indexar:</p>
+    <ul>
+      <li><b>Otras unidades</b> (D:, E:, discos USB…): se pueden elegir enteras.</li>
+      <li><b>Unidades de red</b> asignadas a una letra (por ejemplo Z:): se eligen igual que una unidad local. En Linux y macOS, elige la carpeta donde está montada.</li>
+      <li><b>Disco del sistema (C:)</b>: el navegador no deja elegirlo entero ni elegir carpetas del sistema como Windows o Archivos de programa. Elige las carpetas donde están tus ficheros, por ejemplo <code>C:\Proyectos</code> o tu carpeta Documentos, y añade cada una por separado.</li>
+    </ul>
+    <p class="hint" id="drive-note"></p>
+  </div>
+  <footer><button data-close>Cancelar</button><button id="drive-go" class="primary">Abrir el selector de unidades…</button></footer>
+</dialog>
+
+<dialog id="dlg-ftp" class="dlg">
+  <header><h2>Servidor FTP</h2><button class="close" data-close aria-label="Cerrar">&times;</button></header>
+  <div class="dlg-body">
+    <p>Una página web no puede conectarse a un servidor FTP: los navegadores dejaron de admitir FTP por seguridad y no permiten a las páginas abrir ese tipo de conexión. Por eso BUSCAR no puede leer un FTP directamente.</p>
+    <p>Alternativas que sí funcionan:</p>
+    <ul>
+      <li><b>Montar el FTP como una unidad</b> con un programa como <a href="https://rclone.org/commands/rclone_mount/" target="_blank" rel="noopener">rclone</a> o <a href="https://www.raidrive.com/" target="_blank" rel="noopener">RaiDrive</a>, y después añadir esa unidad con la opción <b>Unidad</b>.</li>
+      <li>Si el servidor también ofrece <b>acceso web (http o https)</b> a los mismos ficheros, usa la pestaña <b>Web</b> con esa dirección.</li>
+      <li>Descargar la carpeta del FTP a tu equipo y añadirla con la opción <b>Carpeta</b>.</li>
+    </ul>
+  </div>
+  <footer><button id="ftp-web">Ir a la pestaña Web</button><button data-close class="primary">Entendido</button></footer>
 </dialog>
 
 <dialog id="dlg-advanced" class="dlg">

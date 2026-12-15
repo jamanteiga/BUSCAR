@@ -111,11 +111,25 @@ function renderResults(reset) {
 function welcome() {
   return el("div", { class: "welcome" },
     el("h2", {}, "Bienvenido a BUSCAR"),
-    el("p", {}, "Elige las carpetas o unidades en las que quieres buscar. BUSCAR las recorre una vez, guarda el índice en este navegador y a partir de ahí encuentra cualquier fichero al instante mientras escribes."),
-    el("div", { class: "add-row" },
-      fsx.supportsFSA ? el("button", { class: "primary", onclick: () => addSource("fsa") }, "Elegir carpeta o unidad…") : null,
-      el("button", { class: fsx.supportsFSA ? "" : "primary", onclick: () => addSource("input") }, fsx.supportsFSA ? "Elegir carpeta (cualquier navegador)…" : "Elegir carpeta…")),
+    el("p", {}, "Elige dónde quieres buscar. BUSCAR lo recorre una vez, guarda el índice en este navegador y a partir de ahí encuentra cualquier fichero al instante mientras escribes."),
+    addOptions(),
     el("p", { class: "hint" }, "Nada sale de tu equipo: los ficheros no se suben a ningún sitio."));
+}
+
+/** Botones para añadir: carpeta, unidad y servidor FTP. */
+function addOptions() {
+  const opt = (icon, title, desc, onclick, main) =>
+    el("button", { class: "opt" + (main ? " main" : ""), onclick }, el("span", { class: "t" }, icon, title), el("span", { class: "d" }, desc));
+  const box = el("div", {},
+    el("div", { class: "add-options" },
+      opt("📁", "Carpeta", "Una carpeta de tu equipo o de la red, con todas sus subcarpetas.", () => addSource(), true),
+      opt("💽", "Unidad", "Una unidad completa: D:, E:, un disco USB o una unidad de red (Z:…).", () => $("#dlg-drive").showModal()),
+      opt("🌐", "Servidor FTP", "Indexar un servidor FTP por su nombre o IP.", () => $("#dlg-ftp").showModal())));
+  if (fsx.supportsFSA) {
+    box.append(el("p", { class: "alt-link" }, "¿El selector no se abre o no te deja elegir? ",
+      el("button", { onclick: () => addSource("input") }, "Usar el selector alternativo")));
+  }
+  return box;
 }
 
 function select(i, scroll = true) {
@@ -370,11 +384,15 @@ $("#adv-form").addEventListener("submit", (ev) => {
 
 // ---------- orígenes ----------
 $("#btn-sources").addEventListener("click", () => { $("#dlg-sources").showModal(); renderSources(); });
-$$("[data-add]").forEach((b) => b.addEventListener("click", () => addSource(b.dataset.add)));
-if (!fsx.supportsFSA) $("[data-add=fsa]").classList.add("hidden");
+$(".add-options").replaceWith(addOptions());
+$("#drive-go").addEventListener("click", () => { $("#dlg-drive").close(); addSource(); });
+$("#ftp-web").addEventListener("click", () => { $("#dlg-ftp").close(); $$("dialog[open]").forEach((d) => d.close()); $(".tab[data-tab=web]").click(); $("#web-url").focus(); });
+if (!fsx.supportsFSA) {
+  $("#drive-note").textContent = "En este navegador, al elegir una unidad entera el navegador carga primero la lista de todos sus ficheros, y con unidades muy grandes puede tardar o quedarse sin memoria. En Chrome o Edge funciona mejor.";
+}
 
 async function addSource(how) {
-  if (how === "input") { $("#dir-input").click(); return; }
+  if (how === "input" || !fsx.supportsFSA) { $("#dir-input").click(); return; }
   try {
     const src = await fsx.pickDirectory();
     // Si esa carpeta ya estaba, se vuelve a indexar en lugar de duplicarla.
