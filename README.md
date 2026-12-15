@@ -1,61 +1,44 @@
 # BUSCAR
 
-Buscador de ficheros y carpetas que se usa desde el navegador. Un pequeño servicio
-instalado en cada equipo indexa las unidades de disco, las carpetas de red y los
-servidores FTP que elijas, y ofrece una interfaz web para buscar al instante, filtrar
-(también por formatos CAD), abrir o ejecutar lo encontrado y ver sus metadatos.
-Además puede rastrear un sitio web desde una URL o IP para listar los ficheros
-enlazados y buscar texto dentro de las páginas.
+Buscador de ficheros y carpetas que funciona **directamente en el navegador**, sin instalar nada:
 
-![Búsqueda en BUSCAR](docs/captura-busqueda.png)
+**https://jamanteiga.github.io/BUSCAR/**
 
-## Plataformas
+Eliges las carpetas o unidades en las que quieres buscar, BUSCAR las recorre una vez y guarda
+el índice en el propio navegador. A partir de ahí encuentra cualquier fichero al instante
+mientras escribes, con filtros por tipo y por formatos CAD.
 
-Un único ejecutable sin dependencias para Windows, Linux, macOS, FreeBSD y OpenBSD
-(amd64 y arm64). Escrito en Go; la interfaz va incluida dentro del ejecutable.
+![Búsqueda en BUSCAR](site/captura-busqueda.png)
 
-## Puesta en marcha
+## Funciones
 
-```sh
-./build.sh                       # genera los ejecutables en dist/
-./dist/buscar-linux-amd64 -open  # arranca el servicio y abre el navegador
-```
-
-Después abre <http://localhost:7878>, pulsa **Orígenes** y añade las unidades,
-carpetas de red (`\\servidor\carpeta` en Windows, la carpeta montada en Linux/macOS)
-o servidores FTP que quieras indexar.
-
-Opciones: `-listen 127.0.0.1:7878`, `-data <carpeta>`, `-open`, `-no-scan`, `-version`.
-
-La configuración y el índice se guardan en la carpeta de configuración del usuario
-(`%AppData%\buscar`, `~/.config/buscar`, `~/Library/Application Support/buscar`)
-o en `BUSCAR_HOME`. El índice se vuelve a generar al arrancar y cada 60 minutos
-(`rescanMinutes` en `config.json`).
-
-### Acceso desde otro equipo
-
-Por defecto solo escucha en el propio equipo. Para usarlo desde otro, arranca con
-`-listen 0.0.0.0:7878`; el servicio mostrará una URL con `?token=…` que hay que abrir
-una vez. Las acciones Abrir y Ejecutar siempre se realizan en el equipo donde corre
-el servicio.
-
-## Funciones de la versión 1
-
-- **Índice** de unidades locales, unidades de red y FTP, con exclusión de carpetas y
-  estado de cada origen (ficheros, carpetas, errores de acceso).
-- **Búsqueda** instantánea por nombre, con opciones de mayúsculas, palabra completa,
-  ruta completa y expresiones regulares; orden por columnas.
-- **Filtros**: Todo, Audio, Comprimido, Documento, Ejecutable, Carpeta, Imagen, Vídeo
-  y **CAD**, más botones para cada formato `.IPT .IAM .DRW .DWG .DGN .SLDPRT .SLDASM
-  .SLDDRW .IPJ`.
+- **Índice** de las carpetas y unidades que elijas (también unidades de red asignadas a una letra o montadas).
+  Se guarda en el navegador y se puede reindexar o quitar en **Orígenes**.
+- **Búsqueda** instantánea por nombre, con opciones de mayúsculas, palabra completa, ruta completa y
+  expresiones regulares; orden por columnas.
+- **Filtros**: Todo, Audio, Comprimido, Documento, Ejecutable, Carpeta, Imagen, Vídeo y **CAD**, más un
+  botón para cada formato `.IPT .IAM .DRW .DWG .DGN .SLDPRT .SLDASM .SLDDRW .IPJ`.
 - **Búsqueda avanzada** (todas/alguna/ninguna palabra, extensiones, carpeta, tamaño, fechas).
-- **Menú contextual**: Abrir, Ejecutar, Abrir ubicación, Descargar, Ver metadatos,
+- **Menú del botón derecho**: Abrir en el navegador, Descargar, Buscar en esta carpeta, Ver metadatos y
   Copiar nombre / ruta / carpeta.
-- **Metadatos** de solo lectura: nombre, tipo, tamaño, fechas, permisos, propietario,
-  atributos de Windows, dimensiones de imágenes, propiedades de documentos Office y
-  huellas MD5/SHA-1/SHA-256 bajo demanda.
-- **Web**: rastreo desde una URL o IP hasta la profundidad indicada, lista de ficheros
-  enlazados (filtrables igual que los del disco) y búsqueda de texto en las páginas.
+- **Metadatos de solo lectura**: tipo, tamaño, fechas, formato real detectado, dimensiones de imágenes,
+  propiedades de documentos Office y PDF, y huellas SHA-1/SHA-256.
+- **Web**: rastrea una dirección hasta la profundidad indicada, lista los ficheros enlazados (filtrables
+  igual que los del disco) y busca texto dentro de las páginas.
+
+## Navegadores y limitaciones
+
+- **Chrome, Edge u Opera en un ordenador**: experiencia completa. BUSCAR recuerda las carpetas y, al
+  volver, solo pide permiso para leerlas.
+- **Firefox y Safari**: se puede elegir una carpeta e indexarla, y el índice se guarda, pero para abrir
+  ficheros hay que volver a elegir la carpeta en cada visita.
+- Por seguridad, ningún navegador permite **ejecutar programas** ni abrir el explorador de archivos:
+  BUSCAR abre los ficheros en el navegador o los descarga.
+- Chrome y Edge no dejan elegir la raíz del disco del sistema (`C:\`) ni la carpeta personal entera;
+  hay que elegir las carpetas que contienen los ficheros. Otras unidades (`D:\`, unidades de red) sí.
+- **FTP** no está disponible: los navegadores ya no lo admiten.
+- La pestaña **Web** solo puede leer sitios que permiten que otras webs lean su contenido (CORS).
+- Nada sale del equipo: los ficheros y sus nombres no se envían a ningún servidor.
 
 ## Sintaxis de búsqueda
 
@@ -73,17 +56,15 @@ el servicio.
 | `path:proyectos` | en la ruta completa |
 | `regex:^P\d+`, `case:Plano` | expresión regular / mayúsculas |
 
-## Seguridad
+## Publicación
 
-- Solo acepta conexiones locales salvo que se configure otra dirección, y entonces exige token.
-- Comprueba la cabecera `Host` (protección contra *DNS rebinding*) y una cabecera propia en
-  las peticiones que modifican algo (protección CSRF).
-- Abrir, ejecutar, descargar y ver metadatos solo se permite dentro de los orígenes indexados.
-- Ejecutar pide confirmación.
+La carpeta `site/` es la aplicación completa (HTML, CSS y JavaScript sin dependencias). El flujo
+`.github/workflows/pages.yml` la publica en GitHub Pages cada vez que cambia en `main`.
+En **Settings → Pages → Build and deployment → Source** debe estar seleccionado **GitHub Actions**.
 
 ## Desarrollo
 
 ```sh
-go test ./...
-go run ./cmd/buscar -open
+npm test        # pruebas del motor de búsqueda
+npm start       # sirve site/ en http://localhost:8080
 ```

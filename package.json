@@ -1,0 +1,11 @@
+{
+  "name": "buscar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BUSCAR: buscador de ficheros que funciona en el navegador",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "npx --yes http-server site -p 8080 -c-1"
+  }
+}

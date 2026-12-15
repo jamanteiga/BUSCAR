@@ -98,7 +98,6 @@ label.toggle { flex-direction: row; }
 .radio-row { display: flex; gap: 20px; }
 .radio-row label { flex-direction: row; gap: 6px; color: var(--text); }
 .src-local { display: flex; flex-direction: column; gap: 6px; }
-.src-local > button { align-self: flex-start; }
 .form-actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 10px 0 14px; }
 .error { color: var(--danger); font-size: 13px; margin-right: auto; }
 .hint { font-size: 12px; color: var(--muted); margin: 4px 0; }
@@ -136,3 +135,16 @@ label.toggle { flex-direction: row; }
 .page .e { font-size: 12px; color: var(--danger); }
 .page mark { background: #fde68a; color: #111; }
 @media (max-width: 800px) { .web-cols { grid-template-columns: 1fr; } .c-path { width: 40%; } .c-date { display: none; } }
+
+/* --- versión web --- */
+.banner { padding: 8px 14px; background: #fff7d6; color: #5b4500; border-bottom: 1px solid #f1dc8a; font-size: 13px; }
+@media (prefers-color-scheme: dark) { .banner { background: #3a3110; color: #f5e3a3; border-color: #5b4a12; } }
+.banner a { color: inherit; }
+.progress { display: inline-flex; align-items: center; gap: 8px; }
+.progress button { padding: 1px 8px; font-size: 12px; }
+.add-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 4px 16px 6px; }
+.dlg .hint { padding: 0 16px; }
+.src .acts button.warn { border-color: var(--accent); color: var(--accent); }
+.welcome { max-width: 620px; margin: 30px auto; text-align: left; line-height: 1.6; }
+.welcome h2 { margin: 0 0 8px; }
+.welcome .add-row { padding: 12px 0; }
